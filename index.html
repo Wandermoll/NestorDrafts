@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NESTOR v2 — AI Career Oracle</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9A84C;--gold-l:#E8D5A0;--gold-d:#8B6E2F;
+  --ink:#1A1610;--parch:#F7F2E8;--parch-d:#EDE6D4;
+  --terra:#8B3A2A;--aegean:#1B4B6B;--sage:#4A6741;
+  --stone:#6B6357;--stone-l:#9B9289;
+  --teal:#0F6E56;--teal-l:#E1F5EE;
+  --purple:#534AB7;--purple-l:#EEEDFE;
+}
+body{background:var(--ink);color:var(--parch);font-family:'DM Sans',sans-serif;min-height:100vh}
+.app{max-width:920px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh}
+
+.header{padding:2rem 2rem 1.2rem;text-align:center;border-bottom:0.5px solid rgba(201,168,76,.2);position:relative}
+.header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.logo{display:flex;align-items:center;justify-content:center;gap:14px}
+.brand{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;letter-spacing:.18em;color:var(--gold);line-height:1}
+.tagline{font-size:11px;letter-spacing:.22em;color:var(--stone-l);text-transform:uppercase;margin-top:5px}
+.version-badge{font-size:10px;background:rgba(201,168,76,.15);color:var(--gold);border:0.5px solid rgba(201,168,76,.3);border-radius:20px;padding:2px 8px;letter-spacing:.06em}
+
+.nav{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:0.5px solid rgba(201,168,76,.12);padding:0 1.5rem}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex:none;padding:12px 14px;background:none;border:none;border-bottom:2px solid transparent;color:var(--stone-l);font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:all .2s}
+.nb:hover{color:var(--gold-l)}
+.nb.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nb .n{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;background:rgba(201,168,76,.12);border-radius:50%;font-size:9px;color:var(--gold-d);margin-right:6px}
+.nb.active .n{background:var(--gold);color:var(--ink)}
+.nb .badge{display:inline-block;background:rgba(139,58,42,.4);color:#F5C4B3;font-size:9px;border-radius:10px;padding:1px 5px;margin-left:5px}
+
+.main{flex:1;padding:1.5rem}
+.phase{display:none;flex-direction:column;gap:1.2rem}
+.phase.active{display:flex}
+
+.sec-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone-l);display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:.5px;background:rgba(201,168,76,.15)}
+
+/* Chat */
+.chat-area{display:flex;flex-direction:column;gap:10px;max-height:380px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.2) transparent}
+.chat-area::-webkit-scrollbar{width:3px}
+.chat-area::-webkit-scrollbar-thumb{background:rgba(201,168,76,.2);border-radius:2px}
+.msg{display:flex;gap:10px;animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse}
+.av{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;margin-top:2px}
+.av.n-av{background:rgba(201,168,76,.12);border:.5px solid rgba(201,168,76,.3);color:var(--gold)}
+.av.u-av{background:rgba(27,75,107,.3);border:.5px solid rgba(27,75,107,.5);color:#7AAFC8;font-size:10px}
+.av.p-av{background:rgba(83,74,183,.2);border:.5px solid rgba(83,74,183,.4);color:#AFA9EC;font-size:10px}
+.bub{max-width:74%;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.6}
+.n-bub{background:rgba(255,255,255,.04);border:.5px solid rgba(201,168,76,.15);color:var(--parch);border-top-left-radius:2px}
+.u-bub{background:rgba(27,75,107,.22);border:.5px solid rgba(27,75,107,.38);color:var(--parch);border-top-right-radius:2px}
+.p-bub{background:rgba(83,74,183,.15);border:.5px solid rgba(83,74,183,.3);color:var(--parch);border-top-right-radius:2px}
+.ml{font-size:10px;color:var(--stone-l);margin-bottom:3px;letter-spacing:.05em}
+.msg.user .ml{text-align:right}
+.thinking{display:flex;gap:4px;padding:8px 12px;align-items:center}
+.dot{width:5px;height:5px;background:var(--gold-d);border-radius:50%;animation:b 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+
+.qr{display:flex;flex-wrap:wrap;gap:7px}
+.qrb{padding:7px 13px;background:rgba(201,168,76,.07);border:.5px solid rgba(201,168,76,.22);border-radius:20px;color:var(--gold-l);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.qrb:hover{background:rgba(201,168,76,.14);border-color:var(--gold)}
+
+.inp-area{display:flex;gap:8px;align-items:flex-end;background:rgba(255,255,255,.03);border:.5px solid rgba(201,168,76,.2);border-radius:10px;padding:9px 11px}
+.ci{flex:1;background:none;border:none;outline:none;color:var(--parch);font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.5;resize:none;max-height:72px;min-height:22px}
+.ci::placeholder{color:var(--stone)}
+.sb{width:32px;height:32px;background:var(--gold);border:none;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.sb:hover{background:var(--gold-l)}
+.sb:disabled{background:rgba(201,168,76,.3);cursor:not-allowed}
+
+/* Cards */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px}
+.card{background:rgba(255,255,255,.03);border:.5px solid rgba(201,168,76,.12);border-radius:9px;padding:13px;cursor:pointer;transition:all .2s}
+.card:hover{background:rgba(201,168,76,.07);border-color:rgba(201,168,76,.28)}
+.card.sel{background:rgba(201,168,76,.1);border-color:var(--gold)}
+.ci-{font-size:18px;margin-bottom:7px}
+.ct{font-size:13px;font-weight:500;color:var(--parch);margin-bottom:2px}
+.cs{font-size:11px;color:var(--stone-l);line-height:1.4}
+
+/* Quiz */
+.quiz-wrap{display:flex;flex-direction:column;gap:14px}
+.q-progress{display:flex;gap:4px}
+.q-step{flex:1;height:3px;background:rgba(255,255,255,.08);border-radius:2px;transition:background .3s}
+.q-step.done{background:var(--gold)}
+.q-step.active{background:rgba(201,168,76,.5)}
+.q-card{background:rgba(255,255,255,.03);border:.5px solid rgba(201,168,76,.15);border-radius:10px;padding:18px}
+.q-num{font-size:11px;color:var(--stone-l);letter-spacing:.1em;margin-bottom:8px}
+.q-text{font-size:15px;color:var(--parch);line-height:1.5;margin-bottom:14px}
+.q-opts{display:flex;flex-direction:column;gap:7px}
+.q-opt{padding:10px 14px;background:rgba(255,255,255,.03);border:.5px solid rgba(255,255,255,.1);border-radius:8px;color:var(--parch-d);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;text-align:left;transition:all .2s}
+.q-opt:hover{background:rgba(201,168,76,.09);border-color:rgba(201,168,76,.3);color:var(--parch)}
+.q-opt.chosen{background:rgba(201,168,76,.14);border-color:var(--gold);color:var(--parch)}
+
+/* Results radar */
+.radar-wrap{display:flex;flex-direction:column;gap:10px}
+.radar-row{display:flex;align-items:center;gap:10px}
+.radar-label{font-size:12px;color:var(--parch-d);min-width:120px}
+.radar-bar-bg{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.radar-bar-fill{height:6px;border-radius:3px;background:var(--gold);transition:width 1s ease}
+.radar-pct{font-size:12px;color:var(--gold);min-width:34px;text-align:right}
+.result-box{background:rgba(201,168,76,.07);border:.5px solid rgba(201,168,76,.25);border-radius:10px;padding:16px}
+.result-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--gold);margin-bottom:6px}
+.result-desc{font-size:13px;color:var(--parch-d);line-height:1.6}
+
+/* Scores */
+.score-filters{display:flex;flex-wrap:wrap;gap:7px}
+.sf{padding:6px 13px;background:rgba(255,255,255,.04);border:.5px solid rgba(255,255,255,.1);border-radius:20px;color:var(--stone-l);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .2s}
+.sf.active{background:rgba(27,75,107,.25);border-color:rgba(27,75,107,.5);color:#7AAFC8}
+.score-table{width:100%;border-collapse:collapse}
+.score-table th{font-size:11px;letter-spacing:.08em;color:var(--stone-l);text-align:left;padding:8px 10px;border-bottom:.5px solid rgba(255,255,255,.08)}
+.score-table td{font-size:13px;padding:9px 10px;border-bottom:.5px solid rgba(255,255,255,.05);color:var(--parch-d);vertical-align:middle}
+.score-table tr:hover td{background:rgba(201,168,76,.04)}
+.score-badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:500}
+.sb-high{background:rgba(139,58,42,.3);color:#F5C4B3}
+.sb-med{background:rgba(201,168,76,.2);color:var(--gold-l)}
+.sb-low{background:rgba(74,103,65,.3);color:#C0DD97}
+.score-num{font-size:16px;font-weight:500;color:var(--gold)}
+.score-bar-wrap{width:70px;height:4px;background:rgba(255,255,255,.08);border-radius:2px;display:inline-block;vertical-align:middle;margin-left:6px}
+.score-bar-fill{height:4px;border-radius:2px;background:var(--gold)}
+.my-score-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.my-score-row input{width:80px;padding:6px 10px;background:rgba(255,255,255,.05);border:.5px solid rgba(201,168,76,.3);border-radius:7px;color:var(--parch);font-family:'DM Sans',sans-serif;font-size:14px;text-align:center}
+.my-score-row label{font-size:13px;color:var(--stone-l)}
+
+/* Parent */
+.parent-header{display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(83,74,183,.1);border:.5px solid rgba(83,74,183,.25);border-radius:10px}
+.parent-icon{width:38px;height:38px;border-radius:50%;background:rgba(83,74,183,.2);border:.5px solid rgba(83,74,183,.4);display:flex;align-items:center;justify-content:center;color:#AFA9EC;font-size:16px;flex-shrink:0}
+.parent-title{font-size:14px;font-weight:500;color:#AFA9EC}
+.parent-sub{font-size:12px;color:var(--stone-l);margin-top:2px}
+.insight-card{background:rgba(255,255,255,.03);border:.5px solid rgba(255,255,255,.08);border-radius:9px;padding:14px}
+.ins-icon{font-size:16px;margin-bottom:7px}
+.ins-title{font-size:13px;font-weight:500;color:var(--parch);margin-bottom:4px}
+.ins-text{font-size:12px;color:var(--stone-l);line-height:1.55}
+.p-chat-area{display:flex;flex-direction:column;gap:10px;max-height:300px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(83,74,183,.2) transparent}
+
+/* Market */
+.pulse-card{background:rgba(255,255,255,.02);border:.5px solid rgba(201,168,76,.12);border-radius:9px;padding:14px 16px}
+.trend-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:.5px solid rgba(255,255,255,.05)}
+.trend-row:last-child{border-bottom:none}
+.trend-name{font-size:13px;color:var(--parch);min-width:160px}
+.trend-cat{font-size:11px;color:var(--stone-l)}
+.trend-bw{flex:1;height:3px;background:rgba(255,255,255,.08);border-radius:2px}
+.trend-bf{height:3px;border-radius:2px;background:var(--gold)}
+.trend-score{font-size:12px;font-weight:500;color:var(--gold);min-width:38px;text-align:right}
+.live-dot{width:6px;height:6px;background:#4CAF50;border-radius:50%;animation:p 2s infinite;display:inline-block;margin-right:5px}
+@keyframes p{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <svg width="36" height="36" viewBox="0 0 52 52" fill="none">
+        <circle cx="26" cy="26" r="24" stroke="#C9A84C" stroke-width=".5" stroke-opacity=".4"/>
+        <polygon points="26,10 32,22 26,18 20,22" fill="none" stroke="#C9A84C" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M20 22 L26 44 L32 22" fill="none" stroke="#C9A84C" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="26" cy="26" r="2.5" fill="#C9A84C" fill-opacity=".6"/>
+      </svg>
+      <div>
+        <div class="brand">NESTOR</div>
+        <div class="tagline">AI Career Oracle</div>
+      </div>
+      <span class="version-badge">v2.0</span>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nb active" onclick="sw('chat',this)"><span class="n">1</span>Ο Σύμβουλος</button>
+    <button class="nb" onclick="sw('quiz',this)"><span class="n">2</span>Αξιολόγηση Δεξιοτήτων<span class="badge">NEW</span></button>
+    <button class="nb" onclick="sw('scores',this)"><span class="n">3</span>Βάσεις Εισαγωγής<span class="badge">NEW</span></button>
+    <button class="nb" onclick="sw('directions',this)"><span class="n">4</span>Κατευθύνσεις</button>
+    <button class="nb" onclick="sw('market',this)"><span class="n">5</span>Αγορά Εργασίας</button>
+    <button class="nb" onclick="sw('parent',this)"><span class="n">G</span>Γονείς<span class="badge">NEW</span></button>
+  </div>
+
+  <div class="main">
+
+    <!-- 1. Chat -->
+    <div id="ph-chat" class="phase active">
+      <div class="sec-label">Ο σύμβουλός σου</div>
+      <div class="chat-area" id="chat-area">
+        <div class="msg">
+          <div class="av n-av">Ν</div>
+          <div>
+            <div class="ml">NESTOR</div>
+            <div class="bub n-bub">Γεια σου! Είμαι ο NESTOR v2 — ο AI σύμβουλός σου για σπουδές, καριέρα και αυτογνωσία. 🏛️<br><br>Τώρα έχω νέα εργαλεία: μπορώ να αξιολογήσω τις δεξιότητές σου, να σου δείξω τις βάσεις εισαγωγής, και να βοηθήσω και τους γονείς σου. Πού θέλεις να ξεκινήσουμε;</div>
+          </div>
+        </div>
+      </div>
+      <div class="qr" id="qr">
+        <button class="qrb" onclick="sq('Θέλω να κάνω το τεστ δεξιοτήτων')">Τεστ δεξιοτήτων</button>
+        <button class="qrb" onclick="sq('Θέλω να δω τις βάσεις για Πληροφορική')">Βάσεις Πληροφορικής</button>
+        <button class="qrb" onclick="sq('Δεν ξέρω τι να διαλέξω κατεύθυνση')">Δεν ξέρω τι να διαλέξω</button>
+        <button class="qrb" onclick="sq('Θέλω να σπουδάσω εξωτερικό')">Σπουδές εξωτερικού</button>
+      </div>
+      <div class="inp-area">
+        <textarea class="ci" id="ci" placeholder="Γράψε εδώ..." rows="1" onkeydown="hk(event)" oninput="ar(this)"></textarea>
+        <button class="sb" id="sb" onclick="sm()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8L13 8M9 4L13 8L9 12" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. Quiz -->
+    <div id="ph-quiz" class="phase">
+      <div class="sec-label">Αξιολόγηση δεξιοτήτων & ενδιαφερόντων</div>
+      <div id="quiz-container"></div>
+    </div>
+
+    <!-- 3. Scores -->
+    <div id="ph-scores" class="phase">
+      <div class="sec-label">Βάσεις εισαγωγής 2024 — Σύγκριση με τα μόριά σου</div>
+      <div class="my-score-row">
+        <label>Τα μόριά μου:</label>
+        <input type="number" id="my-score" placeholder="π.χ. 18500" oninput="filterScores()" min="0" max="20000">
+        <div class="score-filters" id="sf">
+          <button class="sf active" onclick="filterCat('all',this)">Όλες</button>
+          <button class="sf" onclick="filterCat('tech',this)">Τεχνολογία</button>
+          <button class="sf" onclick="filterCat('health',this)">Υγεία</button>
+          <button class="sf" onclick="filterCat('econ',this)">Οικονομία</button>
+          <button class="sf" onclick="filterCat('human',this)">Ανθρωπιστικές</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="score-table">
+          <thead><tr><th>Σχολή</th><th>Κατηγορία</th><th>Βάση 2024</th><th>Τάση</th><th>Προσβάσιμη;</th></tr></thead>
+          <tbody id="score-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Directions -->
+    <div id="ph-directions" class="phase">
+      <div class="sec-label">Κατευθύνσεις πανελλαδικών</div>
+      <div class="grid2" id="dir-grid">
+        <div class="card" onclick="selDir(this,'stem')"><div class="ci-">⚛️</div><div class="ct">Θετικές Επιστήμες</div><div class="cs">Μαθηματικά, Φυσική, Χημεία</div></div>
+        <div class="card" onclick="selDir(this,'health')"><div class="ci-">🩺</div><div class="ct">Υγεία & Ζωή</div><div class="cs">Ιατρική, Φαρμακευτική</div></div>
+        <div class="card" onclick="selDir(this,'tech')"><div class="ci-">💻</div><div class="ct">Τεχνολογία</div><div class="cs">Πληροφορική, Μηχανική</div></div>
+        <div class="card" onclick="selDir(this,'human')"><div class="ci-">📜</div><div class="ct">Ανθρωπιστικές</div><div class="cs">Φιλολογία, Ιστορία</div></div>
+        <div class="card" onclick="selDir(this,'econ')"><div class="ci-">📊</div><div class="ct">Οικονομία & Νομική</div><div class="cs">Οικονομικά, ΔΕΠ</div></div>
+        <div class="card" onclick="selDir(this,'arts')"><div class="ci-">🎨</div><div class="ct">Τέχνες & Σχέδιο</div><div class="cs">Αρχιτεκτονική, Καλές Τέχνες</div></div>
+      </div>
+      <div id="dir-detail"></div>
+    </div>
+
+    <!-- 5. Market -->
+    <div id="ph-market" class="phase">
+      <div class="sec-label">Αγορά εργασίας · <span class="live-dot"></span>Live 2025</div>
+      <div class="pulse-card">
+        <div style="font-size:12px;font-weight:500;color:var(--gold-l);margin-bottom:10px">Δείκτης ζήτησης — Ελλάδα & Ευρώπη</div>
+        <div class="trend-row"><div><div class="trend-name">AI / Machine Learning</div><div class="trend-cat">Τεχνολογία</div></div><div class="trend-bw"><div class="trend-bf" style="width:96%"></div></div><div class="trend-score">96</div></div>
+        <div class="trend-row"><div><div class="trend-name">Software Engineering</div><div class="trend-cat">Τεχνολογία</div></div><div class="trend-bw"><div class="trend-bf" style="width:92%"></div></div><div class="trend-score">92</div></div>
+        <div class="trend-row"><div><div class="trend-name">Κυβερνοασφάλεια</div><div class="trend-cat">Τεχνολογία</div></div><div class="trend-bw"><div class="trend-bf" style="width:88%"></div></div><div class="trend-score">88</div></div>
+        <div class="trend-row"><div><div class="trend-name">Ανανεώσιμες Πηγές</div><div class="trend-cat">Ενέργεια</div></div><div class="trend-bw"><div class="trend-bf" style="width:84%"></div></div><div class="trend-score">84</div></div>
+        <div class="trend-row"><div><div class="trend-name">Υγεία & Φροντίδα</div><div class="trend-cat">Υγεία</div></div><div class="trend-bw"><div class="trend-bf" style="width:79%"></div></div><div class="trend-score">79</div></div>
+        <div class="trend-row"><div><div class="trend-name">Fintech & Τραπεζικά</div><div class="trend-cat">Οικονομία</div></div><div class="trend-bw"><div class="trend-bf" style="width:75%"></div></div><div class="trend-score">75</div></div>
+        <div class="trend-row"><div><div class="trend-name">Logistics & Supply Chain</div><div class="trend-cat">Εφοδιαστική</div></div><div class="trend-bw"><div class="trend-bf" style="width:71%"></div></div><div class="trend-score">71</div></div>
+      </div>
+      <div class="qr">
+        <button class="qrb" onclick="mktAI('Ποιοι τομείς έχουν τις καλύτερες ευκαιρίες για Έλληνες αποφοίτους στο εξωτερικό;')">Ευκαιρίες εξωτερικού ↗</button>
+        <button class="qrb" onclick="mktAI('Ποιες δεξιότητες ζητάει η ελληνική αγορά εργασίας το 2025;')">Δεξιότητες που ζητούνται ↗</button>
+        <button class="qrb" onclick="mktAI('Ποιοι κλάδοι αναπτύσσονται γρηγορότερα στην Ελλάδα;')">Ανάπτυξη στην Ελλάδα ↗</button>
+      </div>
+      <div id="mkt-resp"></div>
+    </div>
+
+    <!-- 6. Parents -->
+    <div id="ph-parent" class="phase">
+      <div class="parent-header">
+        <div class="parent-icon">👨‍👩‍👧</div>
+        <div>
+          <div class="parent-title">Πύλη Γονέων</div>
+          <div class="parent-sub">Κατανοήστε τις επιλογές και υποστηρίξτε το παιδί σας</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="insight-card"><div class="ins-icon">🗺️</div><div class="ins-title">Ο χάρτης του ελληνικού εκπαιδευτικού συστήματος</div><div class="ins-text">Κατεύθυνσεις, Πανελλαδικές, Βαθμοί εισαγωγής — εξηγημένα απλά.</div></div>
+        <div class="insight-card"><div class="ins-icon">💼</div><div class="ins-title">Αγορά εργασίας 2025-2030</div><div class="ins-text">Ποια επαγγέλματα έχουν μέλλον και ποια φθίνουν στην Ελλάδα.</div></div>
+        <div class="insight-card"><div class="ins-icon">🌍</div><div class="ins-title">Σπουδές εξωτερικού</div><div class="ins-text">Κόστος, υποτροφίες, διαδικασία για Ευρώπη, ΗΠΑ, Κύπρο.</div></div>
+        <div class="insight-card"><div class="ins-icon">🤝</div><div class="ins-title">Πώς να υποστηρίξετε χωρίς πίεση</div><div class="ins-text">Οδηγός γονέων για υγιή επικοινωνία γύρω από την επιλογή σχολής.</div></div>
+      </div>
+      <div class="sec-label" style="margin-top:4px">Ρωτήστε τον NESTOR ως γονέας</div>
+      <div class="p-chat-area" id="p-chat-area">
+        <div class="msg">
+          <div class="av n-av">Ν</div>
+          <div>
+            <div class="ml">NESTOR — Γονείς</div>
+            <div class="bub n-bub">Καλωσήρθατε! Είμαι εδώ για να σας βοηθήσω να κατανοήσετε τις επιλογές του παιδιού σας και να το υποστηρίξετε με τον καλύτερο τρόπο. Τι σας απασχολεί;</div>
+          </div>
+        </div>
+      </div>
+      <div class="qr" style="margin-top:6px">
+        <button class="qrb" onclick="pq('Τι κάνει ένας Πληροφορικής μετά την αποφοίτηση και πόσο βγάζει;')">Καριέρα Πληροφορικής</button>
+        <button class="qrb" onclick="pq('Ποιες σχολές έχουν καλές προοπτικές εργασίας στην Ελλάδα;')">Σχολές με προοπτικές</button>
+        <button class="qrb" onclick="pq('Αξίζει να σπουδάσει το παιδί μου εξωτερικό; Ποιο κόστος έχει;')">Σπουδές εξωτερικού</button>
+        <button class="qrb" onclick="pq('Πώς να μιλήσω στο παιδί μου για την επιλογή σχολής χωρίς πίεση;')">Επικοινωνία χωρίς πίεση</button>
+      </div>
+      <div class="inp-area" style="margin-top:6px">
+        <textarea class="ci" id="pi" placeholder="Ρωτήστε ως γονέας..." rows="1" onkeydown="phk(event)" oninput="ar(this)"></textarea>
+        <button class="sb" id="psb" onclick="psm()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8L13 8M9 4L13 8L9 12" stroke="#1A1610" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = "https://api.anthropic.com/v1/messages";
+const SYS = `Είσαι ο NESTOR, AI σύμβουλος καριέρας για Έλληνες μαθητές Λυκείου. Απαντάς στα ελληνικά, ζεστά και έξυπνα. Κράτα απαντήσεις 2-4 προτάσεις. Κάνε ΜΙΑ ερώτηση στο τέλος.`;
+const SYS_P = `Είσαι ο NESTOR, AI σύμβουλος για ΓΟΝΕΙΣ μαθητών Λυκείου στην Ελλάδα. Απαντάς στα ελληνικά, ώριμα και ενημερωτικά. Παρέχεις πρακτικές, ρεαλιστικές συμβουλές. Κράτα απαντήσεις 3-5 προτάσεις.`;
+
+let chatH=[], pChatH=[], activeCat='all';
+
+const SCORES=[
+  {s:"Πολυτεχνείο (ΕΜΠ) — Ηλεκτρολόγοι",cat:"tech",base:19200,trend:"up"},
+  {s:"ΑΠΘ — Πληροφορική",cat:"tech",base:18800,trend:"up"},
+  {s:"ΕΚΠΑ — Πληροφορική & Τηλεπικοινωνίες",cat:"tech",base:17900,trend:"up"},
+  {s:"ΕΚΠΑ — Ιατρική",cat:"health",base:19800,trend:"stable"},
+  {s:"ΑΠΘ — Ιατρική",cat:"health",base:19600,trend:"stable"},
+  {s:"ΕΚΠΑ — Φαρμακευτική",cat:"health",base:18200,trend:"up"},
+  {s:"Νοσηλευτική ΤΕΙ Αθήνας",cat:"health",base:14500,trend:"up"},
+  {s:"ΕΚΠΑ — Νομική",cat:"econ",base:17400,trend:"stable"},
+  {s:"ΟΠΑ — Διοίκηση Επιχειρήσεων",cat:"econ",base:15800,trend:"stable"},
+  {s:"ΕΚΠΑ — Οικονομικά",cat:"econ",base:16200,trend:"down"},
+  {s:"ΑΠΘ — Ψυχολογία",cat:"human",base:17100,trend:"up"},
+  {s:"ΕΚΠΑ — Φιλολογία",cat:"human",base:12800,trend:"down"},
+  {s:"Πάντειο — Κοινωνιολογία",cat:"human",base:13200,trend:"stable"},
+  {s:"ΕΜΠ — Αρχιτεκτονική",cat:"tech",base:17600,trend:"stable"},
+  {s:"ΕΚΠΑ — Βιολογία",cat:"health",base:15900,trend:"up"},
+];
+
+function renderScores(){
+  const ms=parseInt(document.getElementById('my-score').value)||0;
+  const tbody=document.getElementById('score-tbody');
+  const filtered=SCORES.filter(r=>activeCat==='all'||r.cat===activeCat);
+  tbody.innerHTML=filtered.map(r=>{
+    const pct=Math.min(100,Math.round(r.base/200));
+    const diff=ms-r.base;
+    let acc='—', accClass='';
+    if(ms>0){
+      if(diff>=0){acc='+'+diff+' μόρια';accClass='sb-low';}
+      else{acc=diff+' μόρια';accClass=diff>-1000?'sb-med':'sb-high';}
+    }
+    const trendIcon=r.trend==='up'?'↑':r.trend==='down'?'↓':'→';
+    const trendCol=r.trend==='up'?'#C0DD97':r.trend==='down'?'#F5C4B3':'var(--stone-l)';
+    return `<tr>
+      <td style="color:var(--parch)">${r.s}</td>
+      <td><span class="score-badge" style="background:rgba(27,75,107,.25);color:#85B7EB">${r.cat}</span></td>
+      <td><span class="score-num">${r.base.toLocaleString()}</span><span class="score-bar-wrap"><span class="score-bar-fill" style="width:${pct}%"></span></span></td>
+      <td style="color:${trendCol};font-size:14px">${trendIcon}</td>
+      <td>${ms>0?`<span class="score-badge ${accClass}">${acc}</span>`:'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterCat(cat,btn){
+  activeCat=cat;
+  document.querySelectorAll('.sf').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderScores();
+}
+function filterScores(){renderScores();}
+
+const QUIZ=[
+  {q:"Φαντάσου ότι έχεις ελεύθερο Σαββατοκύριακο. Τι θα έκανες πιο πιθανά;",opts:["Θα έλυνα προβλήματα/παζλ ή θα έκανα code","Θα φρόντιζα κάποιον ή θα βοηθούσα φίλους","Θα ζωγράφιζα, μουσική ή κάτι δημιουργικό","Θα διάβαζα ιστορία, φιλοσοφία ή νέα"],scores:[{A:3,S:1},{C:3,S:2},{T:3},{H:3}]},
+  {q:"Ποιο μάθημα σε κάνει να χάνεις την αίσθηση του χρόνου;",opts:["Μαθηματικά ή Φυσική","Βιολογία ή Χημεία","Λογοτεχνία ή Ιστορία","Πληροφορική ή Τεχνολογία"],scores:[{A:3,S:2},{S:3,H:1},{H:3},{T:3,A:1}]},
+  {q:"Αν έπρεπε να λύσεις ένα μεγάλο κοινωνικό πρόβλημα, πώς θα το έκανες;",opts:["Μέσα από τεχνολογία και καινοτομία","Φροντίζοντας άμεσα ανθρώπους που πάσχουν","Γράφοντας, επικοινωνώντας, αλλάζοντας νοοτροπίες","Αναλύοντας δεδομένα και θεσπίζοντας πολιτικές"],scores:[{T:3,A:2},{C:3,S:2},{H:3},{E:3,A:1}]},
+  {q:"Πώς αισθάνεσαι όταν δουλεύεις ομαδικά;",opts:["Μου αρέσει — τροφοδοτούμαι από τους άλλους","Το ανέχομαι αλλά προτιμώ να εργάζομαι μόνος/η","Αναλαμβάνω συνήθως να οργανώνω και να συντονίζω","Ανοίγει η δημιουργικότητά μου με τους άλλους"],scores:[{C:3},{A:2,T:1},{E:3},{T:2,H:1}]},
+  {q:"Ποιο επαγγελματικό περιβάλλον σε φαντάζεσαι πιο ικανοποιημένο/η;",opts:["Εργαστήριο, υπολογιστές, ανάλυση","Νοσοκομείο, σχολείο, κοινωνικό πλαίσιο","Γραφείο, επιχείρηση, διαπραγματεύσεις","Ατελιέ, στούντιο, σκηνή"],scores:[{A:3,T:2},{C:3,S:2},{E:3},{T:3,H:1}]},
+  {q:"Πώς αντιμετωπίζεις την αβεβαιότητα στη ζωή;",opts:["Μου αρέσει — η αλλαγή με ενεργοποιεί","Την αποφεύγω — θέλω σταθερότητα","Την αναλύω και φτιάχνω σχέδιο","Τη δέχομαι δημιουργικά"],scores:[{T:2,E:2},{C:2,S:1},{A:3},{H:2,T:1}]},
+  {q:"Τι σε κάνει περήφανο/η για τον εαυτό σου;",opts:["Ότι καταλαβαίνω γρήγορα πώς λειτουργούν τα πράγματα","Ότι βοηθώ τους ανθρώπους γύρω μου","Ότι εκφράζομαι καλά — γραπτά ή προφορικά","Ότι φέρνω νέες ιδέες και δημιουργώ"],scores:[{A:3,T:2},{C:3},{H:3,E:1},{T:3,H:1}]},
+  {q:"Σε 10 χρόνια, πώς θέλεις να βλέπεις τον εαυτό σου;",opts:["Να λύνω σύνθετα τεχνολογικά προβλήματα","Να αλλάζω ζωές μέσα από φροντίδα ή εκπαίδευση","Να διευθύνω ανθρώπους ή εταιρεία","Να δημιουργώ έργο που εμπνέει άλλους"],scores:[{A:3,T:2},{C:3,S:2},{E:3},{T:3}]},
+];
+
+const PROFILES={
+  A:{name:"Αναλυτικός/ή Επιστήμονας",icon:"⚛️",desc:"Αγαπάς τη λογική, τα μαθηματικά και τη λύση σύνθετων προβλημάτων. Ανθείς σε περιβάλλοντα με δεδομένα και συστήματα.",careers:"Μηχανικός, Μαθηματικός, Data Scientist, Φυσικός",direction:"Θετικές Επιστήμες ή Τεχνολογία"},
+  C:{name:"Φροντιστής/στρια",icon:"🤝",desc:"Έχεις εξαιρετική ενσυναίσθηση και χαίρεσαι όταν βοηθάς άλλους. Ανθείς σε κοινωνικά περιβάλλοντα.",careers:"Ιατρός, Ψυχολόγος, Εκπαιδευτικός, Κοινωνικός Λειτουργός",direction:"Υγεία & Ζωή ή Ανθρωπιστικές"},
+  T:{name:"Δημιουργός/ός",icon:"🎨",desc:"Σκέφτεσαι έξω από τα πλαίσια. Συνδυάζεις αισθητική με λειτουργικότητα. Χρειάζεσαι χώρο έκφρασης.",careers:"Αρχιτέκτονας, Designer, Developer, Σκηνοθέτης",direction:"Τέχνες, Αρχιτεκτονική ή Πληροφορική"},
+  E:{name:"Ηγέτης/ης & Οργανωτής/στρια",icon:"📊",desc:"Βλέπεις τη μεγάλη εικόνα και ξέρεις πώς να κινητοποιείς ανθρώπους προς έναν στόχο.",careers:"Διευθυντής, Οικονομολόγος, Δικηγόρος, Επιχειρηματίας",direction:"Οικονομία, Νομική ή Διοίκηση"},
+  H:{name:"Ανθρωπιστής/στρια",icon:"📜",desc:"Σε γοητεύει η ανθρώπινη ιστορία, οι ιδέες και η γλώσσα. Έχεις βαθιά επικοινωνιακή νοημοσύνη.",careers:"Δημοσιογράφος, Διπλωμάτης, Φιλόλογος, Ψυχολόγος",direction:"Ανθρωπιστικές ή Κοινωνικές Επιστήμες"},
+  S:{name:"Επιστήμονας Υγείας",icon:"🧬",desc:"Ενδιαφέρεσαι για τη ζωή σε βιολογικό επίπεδο. Συνδυάζεις ακρίβεια με φροντίδα για τον άνθρωπο.",careers:"Ιατρός, Βιοτεχνολόγος, Φαρμακοποιός, Νοσηλευτής",direction:"Υγεία & Βιοεπιστήμες"},
+};
+
+let qAnswers={A:0,C:0,T:0,E:0,H:0,S:0}, qIdx=0, quizDone=false;
+
+function initQuiz(){
+  qAnswers={A:0,C:0,T:0,E:0,H:0,S:0}; qIdx=0; quizDone=false;
+  renderQ();
+}
+
+function renderQ(){
+  const container=document.getElementById('quiz-container');
+  if(quizDone){renderResults(container);return;}
+  const q=QUIZ[qIdx];
+  const prog=QUIZ.map((_,i)=>`<div class="q-step ${i<qIdx?'done':i===qIdx?'active':''}"></div>`).join('');
+  container.innerHTML=`
+    <div class="quiz-wrap">
+      <div class="q-progress">${prog}</div>
+      <div class="q-card">
+        <div class="q-num">Ερώτηση ${qIdx+1} από ${QUIZ.length}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="q-opts">
+          ${q.opts.map((o,i)=>`<button class="q-opt" onclick="ansQ(${i})">${o}</button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function ansQ(i){
+  const q=QUIZ[qIdx];
+  const sc=q.scores[i];
+  Object.keys(sc).forEach(k=>qAnswers[k]=(qAnswers[k]||0)+sc[k]);
+  qIdx++;
+  if(qIdx>=QUIZ.length){quizDone=true;}
+  renderQ();
+}
+
+function renderResults(container){
+  const sorted=Object.entries(qAnswers).sort((a,b)=>b[1]-a[1]);
+  const topKey=sorted[0][0];
+  const prof=PROFILES[topKey]||PROFILES.A;
+  const total=Object.values(qAnswers).reduce((a,b)=>a+b,0)||1;
+  const bars=sorted.slice(0,5).map(([k,v])=>{
+    const p=PROFILES[k];
+    const pct=Math.round(v/total*100);
+    return `<div class="radar-row"><div class="radar-label">${p?p.icon+' '+p.name.split('/')[0]:'?'}</div><div class="radar-bar-bg"><div class="radar-bar-fill" style="width:${pct}%"></div></div><div class="radar-pct">${pct}%</div></div>`;
+  }).join('');
+  container.innerHTML=`
+    <div class="quiz-wrap">
+      <div class="result-box">
+        <div style="font-size:28px;margin-bottom:8px">${prof.icon}</div>
+        <div class="result-title">${prof.name}</div>
+        <div class="result-desc">${prof.desc}</div>
+        <div style="margin-top:10px;font-size:12px;color:var(--stone-l)">Επαγγέλματα: <span style="color:var(--parch-d)">${prof.careers}</span></div>
+        <div style="margin-top:4px;font-size:12px;color:var(--stone-l)">Κατεύθυνση: <span style="color:var(--gold)">${prof.direction}</span></div>
+      </div>
+      <div class="sec-label">Το προφίλ δεξιοτήτων σου</div>
+      <div class="radar-wrap">${bars}</div>
+      <div class="qr">
+        <button class="qrb" onclick="quizToChat('${prof.name}','${prof.direction}')">Ρώτα τον NESTOR για την πορεία σου ↗</button>
+        <button class="qrb" onclick="initQuiz()">Ξανά το τεστ</button>
+      </div>
+    </div>`;
+}
+
+function quizToChat(prof,dir){
+  sw('chat',document.querySelector('.nb'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.nb').classList.add('active');
+  setTimeout(()=>sq(`Μόλις έκανα το τεστ δεξιοτήτων και βγήκα "${prof}". Ποια κατεύθυνση ${dir} μου συστήνεις και ποια σχολή ταιριάζει καλύτερα στο προφίλ μου;`),200);
+}
+
+function sw(phase,btn){
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.phase').forEach(p=>p.classList.remove('active'));
+  document.getElementById('ph-'+phase).classList.add('active');
+  if(phase==='quiz'&&!quizDone&&qIdx===0)initQuiz();
+  if(phase==='scores')renderScores();
+}
+
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,72)+'px';}
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sm();}}
+function phk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();psm();}}
+
+async function sm(){
+  const inp=document.getElementById('ci');
+  const t=inp.value.trim(); if(!t)return;
+  inp.value=''; inp.style.height='auto';
+  addMsg('chat-area',t,'user');
+  document.getElementById('qr').innerHTML='';
+  document.getElementById('sb').disabled=true;
+  chatH.push({role:'user',content:t});
+  await getResp('chat-area','sb',chatH,SYS,'chat');
+}
+
+function sq(t){
+  addMsg('chat-area',t,'user');
+  document.getElementById('qr').innerHTML='';
+  document.getElementById('sb').disabled=true;
+  chatH.push({role:'user',content:t});
+  getResp('chat-area','sb',chatH,SYS,'chat');
+}
+
+async function psm(){
+  const inp=document.getElementById('pi');
+  const t=inp.value.trim(); if(!t)return;
+  inp.value=''; inp.style.height='auto';
+  addMsg('p-chat-area',t,'parent');
+  document.getElementById('psb').disabled=true;
+  pChatH.push({role:'user',content:t});
+  await getResp('p-chat-area','psb',pChatH,SYS_P,'parent');
+}
+
+function pq(t){
+  addMsg('p-chat-area',t,'parent');
+  document.getElementById('psb').disabled=true;
+  pChatH.push({role:'user',content:t});
+  getResp('p-chat-area','psb',pChatH,SYS_P,'parent');
+}
+
+function addMsg(areaId,text,role){
+  const area=document.getElementById(areaId);
+  const d=document.createElement('div');
+  d.className='msg'+(role!=='nestor'?' user':'');
+  const avClass=role==='parent'?'p-av':'u-av';
+  const avTxt=role==='parent'?'G':'ΕΣΥ';
+  const bubClass=role==='parent'?'p-bub':'u-bub';
+  d.innerHTML=`<div class="av ${avClass}">${avTxt}</div><div><div class="ml" style="text-align:right">${role==='parent'?'ΓΟΝΕΑΣ':'ΕΣΥ'}</div><div class="bub ${bubClass}">${text}</div></div>`;
+  area.appendChild(d); area.scrollTop=area.scrollHeight;
+}
+
+function addThink(areaId){
+  const area=document.getElementById(areaId);
+  const d=document.createElement('div'); d.className='msg'; d.id='think-'+areaId;
+  d.innerHTML=`<div class="av n-av">Ν</div><div><div class="ml">NESTOR</div><div class="bub n-bub"><div class="thinking"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div></div>`;
+  area.appendChild(d); area.scrollTop=area.scrollHeight;
+}
+
+async function getResp(areaId,btnId,history,sys,mode){
+  addThink(areaId);
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:history})});
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'Συγγνώμη, κάτι πήγε στραβά.';
+    history.push({role:'assistant',content:reply});
+    document.getElementById('think-'+areaId)?.remove();
+    const area=document.getElementById(areaId);
+    const d=document.createElement('div'); d.className='msg';
+    d.innerHTML=`<div class="av n-av">Ν</div><div><div class="ml">NESTOR</div><div class="bub n-bub">${reply.replace(/\n/g,'<br>')}</div></div>`;
+    area.appendChild(d); area.scrollTop=area.scrollHeight;
+    if(mode==='chat')showQR(reply);
+  }catch(e){
+    document.getElementById('think-'+areaId)?.remove();
+  }finally{
+    document.getElementById(btnId).disabled=false;
+  }
+}
+
+function showQR(reply){
+  const qr=document.getElementById('qr'); const opts=[];
+  if(/ενδιαφέρ|χαρακτηριστ|προσωπ/.test(reply)) opts.push('Πες μου περισσότερα','Δεν ξέρω ακόμα','Θέλω να κάνω το τεστ δεξιοτήτων');
+  else if(/σχολ|πανεπιστ|κατεύθ/.test(reply)) opts.push('Και οι βάσεις εισαγωγής;','Τι γίνεται με εξωτερικό;','Ποιες σχολές έχουν δουλειά;');
+  else if(/επαγγελμ|καριέρα|μισθ/.test(reply)) opts.push('Τι μισθό περιμένω;','Και στο εξωτερικό;','Χρειάζομαι μεταπτυχιακό;');
+  if(opts.length) qr.innerHTML=opts.map(o=>`<button class="qrb" onclick="sq('${o}')">${o}</button>`).join('');
+}
+
+async function mktAI(q){
+  const resp=document.getElementById('mkt-resp');
+  resp.innerHTML=`<div style="font-size:13px;color:var(--stone-l);padding:10px 0"><span class="live-dot"></span>Αναλύει αγορά εργασίας...</div>`;
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS,messages:[{role:'user',content:q}]})});
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'';
+    resp.innerHTML=`<div style="background:rgba(255,255,255,.03);border:.5px solid rgba(201,168,76,.15);border-radius:9px;padding:14px;font-size:13px;line-height:1.65;color:var(--parch-d)">${reply.replace(/\n/g,'<br>')}</div>`;
+  }catch(e){resp.innerHTML='';}
+}
+
+function selDir(card,dir){
+  document.querySelectorAll('#dir-grid .card').forEach(c=>c.classList.remove('sel'));
+  card.classList.add('sel');
+  const info={
+    stem:{title:'Θετικών Επιστημών',schools:'ΕΜΠ, ΑΠΘ, Μαθηματικά, Φυσική, Χημεία, Περιβαλλοντολογία',subjects:'Μαθηματικά, Φυσική, Χημεία',careers:'Μηχανικός, Επιστήμονας, Data Analyst'},
+    health:{title:'Υγείας & Ζωής',schools:'Ιατρική, Φαρμακευτική, Νοσηλευτική, Οδοντιατρική',subjects:'Βιολογία, Χημεία, Φυσική',careers:'Ιατρός, Φαρμακοποιός, Βιοτεχνολόγος'},
+    tech:{title:'Τεχνολογίας',schools:'Πληροφορική, ΗΜΥ, Αυτοματισμός, Ναυτιλία',subjects:'Μαθηματικά, Φυσική, Πληροφορική',careers:'Developer, AI Engineer, Μηχανικός'},
+    human:{title:'Ανθρωπιστικών',schools:'Φιλολογία, Ιστορία, Ψυχολογία, Κοινωνιολογία',subjects:'Αρχαία, Ιστορία, Έκθεση',careers:'Εκπαιδευτικός, Ψυχολόγος, Αρχαιολόγος'},
+    econ:{title:'Οικονομίας & Νομικής',schools:'Νομική, Οικονομικά, ΔΕΠ, Λογιστική',subjects:'Μαθηματικά, Έκθεση, Οικονομία',careers:'Δικηγόρος, Οικονομολόγος, Στέλεχος'},
+    arts:{title:'Τεχνών & Σχεδίου',schools:'Αρχιτεκτονική, Καλές Τέχνες, Γραφιστική',subjects:'Σχέδιο, Ιστορία Τέχνης, Μαθηματικά',careers:'Αρχιτέκτονας, Γραφίστας, Designer'},
+  };
+  const d=info[dir];
+  document.getElementById('dir-detail').innerHTML=`
+    <div style="background:rgba(201,168,76,.07);border:.5px solid rgba(201,168,76,.22);border-radius:9px;padding:14px;margin-top:4px">
+      <div style="font-size:13px;font-weight:500;color:var(--gold);margin-bottom:9px">Κατεύθυνση ${d.title}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <div><span style="color:var(--stone-l)">Σχολές: </span><span style="color:var(--parch-d)">${d.schools}</span></div>
+        <div><span style="color:var(--stone-l)">Μαθήματα: </span><span style="color:var(--parch-d)">${d.subjects}</span></div>
+        <div><span style="color:var(--stone-l)">Καριέρες: </span><span style="color:var(--parch-d)">${d.careers}</span></div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap">
+        <button class="qrb" onclick="sw('chat',document.querySelector('.nb'));document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));document.querySelector('.nb').classList.add('active');setTimeout(()=>sq('Μίλησέ μου για την κατεύθυνση ${d.title} — ποιες σχολές έχουν τις καλύτερες προοπτικές και τι βάσεις χρειάζονται;'),200)">Ρώτα τον NESTOR ↗</button>
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>
